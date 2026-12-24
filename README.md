@@ -2,7 +2,9 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![DuckDB](https://img.shields.io/badge/SQL-DuckDB-FFC107.svg)](https://duckdb.org/)
-[![Dashboard](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B.svg)](app/streamlit_app.py)
+[![Dashboard](https://img.shields.io/badge/Live%20Dashboard-Streamlit-FF4B4B.svg)](https://zippto-night-owl-analytics-pro.streamlit.app/)
+
+**🔗 Live Dashboard:** [zippto-night-owl-analytics-pro.streamlit.app](https://zippto-night-owl-analytics-pro.streamlit.app/) · **📄 PDF Report:** [Zippto_Night_Owl_Report.pdf](reports/Zippto_Night_Owl_Report.pdf) · **📝 CFO Memo:** [CFO_MEMO.md](reports/CFO_MEMO.md)
 
 An end-to-end analytics case study settling the CFO vs. Growth debate on **Zippto's midnight-to-4 AM IST delivery launch** (`zippto_night_owl_v1.1`, 340,249 raw rows across 16 weeks and 4 cities).
 
@@ -25,7 +27,7 @@ An end-to-end analytics case study settling the CFO vs. Growth debate on **Zippt
 | **PDF Report (Public-ready)** | [`reports/Zippto_Night_Owl_Report.pdf`](reports/Zippto_Night_Owl_Report.pdf) | 6-page formatted report (Page 1 = standalone CFO memo) |
 | **12 SQL Queries (M3)** | [`sql/02_12_questions.sql`](sql/02_12_questions.sql) | Exact DuckDB SQL queries producing every answer |
 | **SQL Cleaning Pipeline (M1)** | [`sql/01_clean_pipeline.sql`](sql/01_clean_pipeline.sql) | Reference SQL raw → clean transformation |
-| **Interactive Dashboard (M5 + Chat)** | [`app/streamlit_app.py`](app/streamlit_app.py) | 7-tab Streamlit dashboard with drill-down, simulator & "Ask the Data" |
+| **Interactive Dashboard (M5 + Chat)** | [Live App](https://zippto-night-owl-analytics-pro.streamlit.app/) · [`app/streamlit_app.py`](app/streamlit_app.py) | 7-tab Streamlit dashboard with drill-down, simulator & "Ask the Data" |
 
 ## The 12 Business Questions (Quick View)
 
@@ -58,7 +60,5 @@ python src/generate_report_pdf.py     # Build reports/Zippto_Night_Owl_Report.pd
 streamlit run app/streamlit_app.py    # Launch interactive dashboard + Ask the Data
 ```
 
-## Deploy Live Dashboard (Streamlit Community Cloud)
-1. Push this repo publicly to GitHub (make sure `data/processed/orders_clean.parquet`, `data/processed/store_nights.parquet`, `outputs/report_data.json`, and `outputs/tables/` are included).
-2. Connect the repo on [share.streamlit.io](https://share.streamlit.io) with main file `app/streamlit_app.py`.
-3. Add the live Streamlit URL here once deployed!
+## Live Dashboard
+Deployed on Streamlit Community Cloud: **[https://zippto-night-owl-analytics-pro.streamlit.app/](https://zippto-night-owl-analytics-pro.streamlit.app/)**
