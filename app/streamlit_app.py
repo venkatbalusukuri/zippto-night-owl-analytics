@@ -53,8 +53,9 @@ st.markdown("""
         border: 1px solid #E2E8F0;
         border-radius: 10px;
         padding: 12px 16px;
+        margin-bottom: 8px;
     }
-    div[data-testid="stMetricValue"] { font-size: 1.45rem; color: #0F2942; }
+    div[data-testid="stMetricValue"] { font-size: 1.4rem; color: #0F2942; white-space: nowrap; }
     div[data-testid="stMetricLabel"] { font-size: 0.85rem; color: #475569; }
     .hero-banner {
         background: linear-gradient(120deg, #0F2942 0%, #1E3A5F 100%);
@@ -376,14 +377,16 @@ def main():
     cm_per_order = total_cm / n_orders
     refund_rate_pct = 100.0 * refund_gmv / gross_gmv
 
-    # Top KPI Strip (M5)
-    c1, c2, c3, c4, c5, c6 = st.columns(6)
-    c1.metric("Delivered Orders", f"{n_orders:,}", f"{100*filt['is_night'].mean():.1f}% night")
-    c2.metric("Net GMV", f"₹{net_gmv/1e6:.2f}M", f"Gross ₹{gross_gmv/1e6:.2f}M")
-    c3.metric("AOV (GMV)", f"₹{aov:.2f}", f"Refund {refund_rate_pct:.2f}%")
-    c4.metric("CM / Order", f"₹{cm_per_order:.2f}", f"Total ₹{total_cm/1e5:+.2f}L", delta_color="normal")
-    c5.metric("Repeat Rate", f"{repeat_rate:.1f}%", f"{len(cust_counts):,} buyers")
-    c6.metric("On-Time %", f"{on_time_pct:.1f}%", f"Avg {filt['delivered_minutes'].mean():.1f}m")
+    # Top KPI Grid: 3x2 layout for crisp readability across laptop & narrow screens (M5)
+    r1c1, r1c2, r1c3 = st.columns(3)
+    r1c1.metric("Delivered Orders", f"{n_orders:,}", f"{100*filt['is_night'].mean():.1f}% night", delta_color="off")
+    r1c2.metric("Net GMV", f"₹{net_gmv/1e6:.2f}M", f"Gross ₹{gross_gmv/1e6:.2f}M", delta_color="off")
+    r1c3.metric("AOV (GMV)", f"₹{aov:.2f}", f"Refund {refund_rate_pct:.2f}%", delta_color="off")
+
+    r2c1, r2c2, r2c3 = st.columns(3)
+    r2c1.metric("CM / Order", f"₹{cm_per_order:.2f}", f"{total_cm/1e5:+.2f}L ₹ total", delta_color="normal")
+    r2c2.metric("Repeat Rate", f"{repeat_rate:.1f}%", f"{len(cust_counts):,} buyers", delta_color="off")
+    r2c3.metric("On-Time %", f"{on_time_pct:.1f}%", f"Avg {filt['delivered_minutes'].mean():.1f}m", delta_color="off")
 
     st.caption(f"Margin Basis: **{margin_basis}** · Filtered Store-Night Fixed Cost Included: **₹{store_cost_pool:,.0f}** · Weeks **{wk_range[0]}–{wk_range[1]}**")
 
