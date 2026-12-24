@@ -1,0 +1,14 @@
+# Raw data archive (large CSVs / zip) - keep processed small artifacts or reproduce via src/clean_data.py
+data/raw/zippto_night_owl_v1.1.zip
+data/raw/extracted/orders.csv
+data/raw/extracted/customers.csv
+data/raw/extracted/experiment_assignment.csv
+data/raw/extracted/riders.csv
+data/processed/*.duckdb
+data/processed/orders_all_clean.parquet
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.DS_Store
+Thumbs.db

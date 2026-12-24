@@ -1,0 +1,5 @@
+city,night_orders,net_revenue_per_order,rider_cost_per_order,packaging_cost_per_order,night_store_cost_per_order,contribution_margin_per_night_order
+Hyderabad,5061,114.65,58.0,7.0,101.8,-52.14
+Gurugram,5239,112.68,58.0,7.0,98.34,-50.65
+Mumbai,8973,113.01,58.0,7.0,57.42,-9.41
+Bengaluru,10070,114.39,58.0,7.0,51.16,-1.77
