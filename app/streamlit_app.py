@@ -36,7 +36,37 @@ TEAL = "#0D9488"
 CORAL = "#E11D48"
 AMBER = "#D97706"
 BLUE = "#2563EB"
+SKY = "#3B82F6"
 SLATE = "#64748B"
+GRID_LINE = "rgba(148, 163, 184, 0.25)"
+ZERO_LINE = "#94A3B8"
+
+
+def style_fig(fig: go.Figure, height: int = 360, show_legend: bool = True, legend_top: bool = True) -> go.Figure:
+    """Apply clean, theme-adaptive styling legible in BOTH Light and Dark modes."""
+    layout_kwargs = dict(
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=16, r=16, t=56, b=24),
+        showlegend=show_legend,
+        xaxis=dict(gridcolor=GRID_LINE, zerolinecolor=ZERO_LINE),
+        yaxis=dict(gridcolor=GRID_LINE, zerolinecolor=ZERO_LINE),
+        title=dict(x=0.01, xanchor="left", font=dict(size=15)),
+        hoverlabel=dict(font_size=12),
+    )
+    if show_legend and legend_top:
+        layout_kwargs["legend"] = dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1.0,
+            bgcolor="rgba(0,0,0,0)",
+            title_text="",
+        )
+    fig.update_layout(**layout_kwargs)
+    return fig
 
 st.set_page_config(
     page_title="Zippto Night Owl Analytics",
@@ -47,25 +77,101 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
+    .block-container { padding-top: 1.25rem; padding-bottom: 2.5rem; max-width: 1320px; }
+
+    /* Theme-adaptive KPI cards: crisp in BOTH Light and Dark modes */
     div[data-testid="stMetric"] {
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        padding: 12px 16px;
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-top: 3px solid #0D9488;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    div[data-testid="stMetricLabel"] {
+        font-size: 0.80rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--text-color) !important;
+        opacity: 0.78;
+    }
+    div[data-testid="stMetricLabel"] p {
+        color: var(--text-color) !important;
+        font-weight: 600 !important;
+    }
+    div[data-testid="stMetricValue"] {
+        font-size: 1.55rem !important;
+        font-weight: 700 !important;
+        color: var(--text-color) !important;
+        white-space: nowrap;
+        line-height: 1.25;
+    }
+    div[data-testid="stMetricDelta"] {
+        font-size: 0.82rem !important;
+        font-weight: 500;
+    }
+
+    /* Executive hero banner (high contrast on both themes) */
+    .hero-banner {
+        background: linear-gradient(125deg, #0B1F33 0%, #163A5F 58%, #0F4C5C 100%);
+        color: #F8FAFC;
+        padding: 22px 26px;
+        border-radius: 14px;
+        margin-bottom: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        box-shadow: 0 6px 20px rgba(11, 31, 51, 0.18);
+    }
+    .hero-pill {
+        display: inline-block;
+        background: rgba(13, 148, 136, 0.22);
+        border: 1px solid rgba(45, 212, 191, 0.45);
+        color: #99F6E4;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 3px 10px;
+        border-radius: 999px;
         margin-bottom: 8px;
     }
-    div[data-testid="stMetricValue"] { font-size: 1.4rem; color: #0F2942; white-space: nowrap; }
-    div[data-testid="stMetricLabel"] { font-size: 0.85rem; color: #475569; }
-    .hero-banner {
-        background: linear-gradient(120deg, #0F2942 0%, #1E3A5F 100%);
-        color: white;
-        padding: 18px 24px;
-        border-radius: 12px;
-        margin-bottom: 18px;
+    .hero-banner h1 {
+        margin: 0;
+        font-size: 1.72rem;
+        font-weight: 700;
+        color: #FFFFFF !important;
+        line-height: 1.2;
     }
-    .hero-banner h1 { margin: 0; font-size: 1.75rem; color: white; }
-    .hero-banner p { margin: 6px 0 0 0; color: #CBD5E1; font-size: 0.96rem; }
+    .hero-banner p {
+        margin: 8px 0 0 0;
+        color: #CBD5E1 !important;
+        font-size: 0.94rem;
+        line-height: 1.4;
+    }
+    .hero-verdict {
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        border-left: 3px solid #2DD4BF;
+        color: #E2E8F0 !important;
+        font-size: 0.86rem;
+    }
+
+    /* Clean frame for static PNG charts in Dark Mode */
+    .png-frame {
+        background: #FFFFFF;
+        border-radius: 12px;
+        padding: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    /* Crisp tab styling */
+    button[data-baseweb="tab"] {
+        font-weight: 600 !important;
+        font-size: 0.90rem !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -300,8 +406,10 @@ def main():
 
     st.markdown("""
     <div class="hero-banner">
-        <h1>Zippto Night Owl · Unit Economics & Experiment Dashboard</h1>
-        <p>Cleaned data (316,981 delivered orders · 16 weeks · 4 cities · IST-standardized) · Launch: 28 Sep 2026</p>
+        <div class="hero-pill">Executive Analytics · 16 Weeks · IST Standardized</div>
+        <h1>Zippto Night Owl · Unit Economics &amp; Experiment Dashboard</h1>
+        <p>316,981 cleaned delivered orders · 4 cities · 16 night-enabled dark stores · Post-launch since 28 Sep 2026</p>
+        <div class="hero-verdict"><strong>Decision:</strong> Fix &amp; Focus — restore the ₹25 night fee and keep Bengaluru &amp; Mumbai active (flips from −₹78.9k/wk to +₹19.2k/wk est.), while consolidating Gurugram &amp; Hyderabad (83.8% of total loss).</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -416,8 +524,9 @@ def main():
                 title="Delivered Orders by Hour of Day (IST)",
                 labels={"hour_ist": "Hour (IST)", "orders": "Orders", "period_type": "Period"},
             )
-            fig_hr.update_layout(height=360, xaxis=dict(dtick=1), legend=dict(orientation="h", y=1.12))
-            st.plotly_chart(fig_hr, use_container_width=True)
+            style_fig(fig_hr, height=360)
+            fig_hr.update_xaxes(dtick=1)
+            st.plotly_chart(fig_hr, use_container_width=True, theme="streamlit")
 
         with col_b:
             by_cp = filt.groupby(["city", "period_type"], as_index=False).agg(
@@ -432,9 +541,9 @@ def main():
                 labels={"city": "City", "avg_cm": "₹ / Order", "period_type": "Period"},
                 text_auto=".1f",
             )
-            fig_cp.add_hline(y=0, line_color=NAVY, line_width=1)
-            fig_cp.update_layout(height=360, legend=dict(orientation="h", y=1.12))
-            st.plotly_chart(fig_cp, use_container_width=True)
+            fig_cp.add_hline(y=0, line_color=ZERO_LINE, line_width=1.2)
+            style_fig(fig_cp, height=360)
+            st.plotly_chart(fig_cp, use_container_width=True, theme="streamlit")
 
         col_c, col_d = st.columns(2)
         with col_c:
@@ -451,12 +560,13 @@ def main():
             )
             if wk_range[0] <= 9 <= wk_range[1]:
                 fig_wk.add_vline(x=8.5, line_dash="dash", line_color=AMBER, annotation_text="Night Launch")
-            fig_wk.update_layout(height=350, xaxis=dict(dtick=1), legend=dict(orientation="h", y=1.12))
-            st.plotly_chart(fig_wk, use_container_width=True)
+            style_fig(fig_wk, height=350)
+            fig_wk.update_xaxes(dtick=1)
+            st.plotly_chart(fig_wk, use_container_width=True, theme="streamlit")
 
         with col_d:
             # Drill-down waterfall on filtered selection
-            wf_labels = ["Goods Margin", "Delivery Fee", "Net Revenue", "Rider Cost", "Packaging", "Night Store", "Contribution Margin"]
+            wf_labels = ["Goods Margin", "Delivery Fee", "Net Revenue", "Rider Cost", "Packaging", "Night Store", "CM / Order"]
             wf_vals = [
                 filt["goods_margin"].mean(),
                 filt["delivery_fee"].mean(),
@@ -476,10 +586,12 @@ def main():
                 textposition="outside",
                 increasing={"marker": {"color": TEAL}},
                 decreasing={"marker": {"color": CORAL}},
-                totals={"marker": {"color": NAVY}},
+                totals={"marker": {"color": SKY}},
+                connector={"line": {"color": ZERO_LINE, "width": 1}},
             ))
-            fig_wf.update_layout(title="Unit Economics Bridge (₹ / Filtered Order)", height=350, showlegend=False)
-            st.plotly_chart(fig_wf, use_container_width=True)
+            fig_wf.update_layout(title="Unit Economics Bridge (₹ / Filtered Order)")
+            style_fig(fig_wf, height=350, show_legend=False)
+            st.plotly_chart(fig_wf, use_container_width=True, theme="streamlit")
 
         st.subheader("Store-Level Drill-Down")
         store_tbl = filt.groupby(["city", "store_id", "night_enabled"], as_index=False).agg(
@@ -535,10 +647,10 @@ def main():
             be_orders_per_sn = 2300.0 / (sim_var_cm / sim_orders) if sim_var_cm > 0 else np.inf
 
             m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Projected 8-Wk CM", f"₹{sim_cm/1e5:+.2f}L", f"vs Status Quo −₹6.32L", delta_color="normal")
-            m2.metric("CM / Night Order", f"₹{sim_cm_per_order:+.2f}", f"Var CM ₹{sim_var_cm/sim_orders:.2f}")
-            m3.metric("Orders / Store-Night", f"{sim_orders_per_sn:.1f}", f"Breakeven: {be_orders_per_sn:.1f}")
-            m4.metric("Weekly Run-Rate CM", f"₹{sim_cm/8:,.0f}/wk", f"{int(sim_orders):,} orders / 8 wks")
+            m1.metric("Projected 8-Wk CM", f"₹{sim_cm/1e5:+.2f}L", "vs Status Quo −₹6.32L", delta_color="off")
+            m2.metric("CM / Night Order", f"₹{sim_cm_per_order:+.2f}", f"Var CM ₹{sim_var_cm/sim_orders:.2f}", delta_color="off")
+            m3.metric("Orders / Store-Night", f"{sim_orders_per_sn:.1f}", f"Breakeven: {be_orders_per_sn:.1f}", delta_color="off")
+            m4.metric("Weekly Run-Rate CM", f"₹{sim_cm/8:,.0f}/wk", f"{int(sim_orders):,} orders / 8 wks", delta_color="off")
 
         st.divider()
         st.markdown("**Breakeven Table by City (Actual vs Required Orders per Store-Night)**")
@@ -565,33 +677,33 @@ def main():
         exp_r = report["m4_experiment"]
         st.subheader("Free Delivery A/B Test (21,098 Treatment vs 20,902 Control)")
         ec1, ec2, ec3, ec4 = st.columns(4)
-        ec1.metric("SRM Check (p-value)", f"{exp_r['srm_check']['p_value']:.3f}", "Balanced ✓" if exp_r["srm_check"]["balanced"] else "Mismatch")
-        ec2.metric("Night Orders/User Lift", f"+{exp_r['itt_metrics']['night_orders_per_user']['lift_pct']:.2f}%", f"p = {exp_r['itt_metrics']['night_orders_per_user']['p_value']:.2e}")
-        ec3.metric("Var CM / User Impact", f"₹{exp_r['itt_metrics']['night_var_cm_per_user_excl_store']['diff']:+.2f}", f"−{abs(exp_r['itt_metrics']['night_var_cm_per_user_excl_store']['lift_pct']):.1f}% (p<1e-47)", delta_color="inverse")
-        ec4.metric("Week 8 Lift (Novelty)", f"{data['novelty_df'].iloc[-1]['lift_pct']:+.2f}%", f"Down from +{data['novelty_df'].iloc[0]['lift_pct']:.1f}% in W1")
+        ec1.metric("SRM Check (p-value)", f"{exp_r['srm_check']['p_value']:.3f}", "Balanced ✓" if exp_r["srm_check"]["balanced"] else "Mismatch", delta_color="off")
+        ec2.metric("Night Orders/User Lift", f"+{exp_r['itt_metrics']['night_orders_per_user']['lift_pct']:.2f}%", f"p = {exp_r['itt_metrics']['night_orders_per_user']['p_value']:.2e}", delta_color="off")
+        ec3.metric("Var CM / User Impact", f"₹{exp_r['itt_metrics']['night_var_cm_per_user_excl_store']['diff']:+.2f}", f"{exp_r['itt_metrics']['night_var_cm_per_user_excl_store']['lift_pct']:+.1f}% (p<1e-47)", delta_color="normal")
+        ec4.metric("Week 8 Lift (Novelty)", f"{data['novelty_df'].iloc[-1]['lift_pct']:+.2f}%", f"Down from +{data['novelty_df'].iloc[0]['lift_pct']:.1f}% in W1", delta_color="off")
 
         nov_df = data["novelty_df"]
         fig_nov = go.Figure()
         fig_nov.add_trace(go.Scatter(
             x=nov_df["post_launch_week"], y=nov_df["lift_pct"],
             mode="lines+markers", name="Weekly Lift (%)",
-            line=dict(color=BLUE, width=3), marker=dict(size=8),
+            line=dict(color=SKY, width=3), marker=dict(size=8),
         ))
         fig_nov.add_trace(go.Scatter(
             x=list(nov_df["post_launch_week"]) + list(nov_df["post_launch_week"])[::-1],
             y=list(nov_df["ci_hi_pct"]) + list(nov_df["ci_lo_pct"])[::-1],
-            fill="toself", fillcolor="rgba(37,99,235,0.14)", line=dict(color="rgba(255,255,255,0)"),
+            fill="toself", fillcolor="rgba(59,130,246,0.18)", line=dict(color="rgba(255,255,255,0)"),
             name="95% CI",
         ))
-        fig_nov.add_hline(y=0, line_color=NAVY, line_width=1)
+        fig_nov.add_hline(y=0, line_color=ZERO_LINE, line_width=1.2)
         fig_nov.add_hline(y=exp_r["itt_metrics"]["night_orders_per_user"]["lift_pct"], line_dash="dot", line_color=CORAL, annotation_text="8-Week Avg (+14.9%)")
         fig_nov.update_layout(
             title=f"Novelty Decay: Weekly Free-Delivery Lift (Slope: {exp_r['novelty_effect']['linear_trend_slope_pct_per_week']:+.2f} pp/wk, p={exp_r['novelty_effect']['linear_trend_p_value']:.4f})",
             xaxis_title="Post-Launch Week (1 = Wk 9, 8 = Wk 16)",
             yaxis_title="Lift vs Control (%)",
-            height=380,
         )
-        st.plotly_chart(fig_nov, use_container_width=True)
+        style_fig(fig_nov, height=390)
+        st.plotly_chart(fig_nov, use_container_width=True, theme="streamlit")
 
         hc1, hc2 = st.columns(2)
         with hc1:
@@ -626,17 +738,19 @@ def main():
             st.markdown("**UTC → IST Conversion Impact**")
             img_path = ROOT / "outputs" / "charts" / "07_utc_fix_hourly_impact.png"
             if img_path.exists():
+                st.markdown('<div class="png-frame">', unsafe_allow_html=True)
                 st.image(str(img_path), use_container_width=True)
+                st.markdown('</div>', unsafe_allow_html=True)
 
     # TAB 6: BONUS HALO & FORECAST
     with tabs[5]:
         st.subheader("Bonus 1 · Do Night Users Order More During the Day? (Habit vs Selection)")
         halo = report["bonus_halo"]
         b1, b2, b3, b4 = st.columns(4)
-        b1.metric("Obs. Naive Diff", f"{halo['naive_post_day_orders']['diff']:+.3f}", f"p = {halo['naive_post_day_orders']['p_value']:.3f}")
-        b2.metric("Obs. DiD (Post−Pre)", f"{halo['observational_did_day_orders']['diff']:+.3f}", f"p = {halo['observational_did_day_orders']['p_value']:.3f}")
-        b3.metric("OLS DiD (Controlled)", f"{halo['ols_did_controlled']['coef_any_night_order']:+.3f}", f"p = {halo['ols_did_controlled']['p_value']:.3f}")
-        b4.metric("Causal ITT Day DiD", f"{halo['causal_itt_day_orders_did']['diff']:+.3f}", f"p = {halo['causal_itt_day_orders_did']['p_value']:.3f}")
+        b1.metric("Obs. Naive Diff", f"{halo['naive_post_day_orders']['diff']:+.3f}", f"p = {halo['naive_post_day_orders']['p_value']:.3f}", delta_color="off")
+        b2.metric("Obs. DiD (Post−Pre)", f"{halo['observational_did_day_orders']['diff']:+.3f}", f"p = {halo['observational_did_day_orders']['p_value']:.3f}", delta_color="off")
+        b3.metric("OLS DiD (Controlled)", f"{halo['ols_did_controlled']['coef_any_night_order']:+.3f}", f"p = {halo['ols_did_controlled']['p_value']:.3f}", delta_color="off")
+        b4.metric("Causal ITT Day DiD", f"{halo['causal_itt_day_orders_did']['diff']:+.3f}", f"p = {halo['causal_itt_day_orders_did']['p_value']:.3f}", delta_color="off")
         st.info("**Verdict:** No evidence that night ordering creates incremental daytime habit — neither observational DiD nor the randomized experiment detects a statistically significant lift in day orders.")
 
         st.subheader("Bonus 2 · 4-Week Night Demand Forecast (23 Nov – 20 Dec 2026)")
@@ -644,19 +758,20 @@ def main():
         f_hist = data["hist_df"]
         f_fut = data["fcst_df"]
         fig_f = go.Figure()
-        fig_f.add_trace(go.Scatter(x=f_hist["date"], y=f_hist["actual_orders"], mode="lines", name="Actual Night Orders", line=dict(color=NAVY, width=2)))
+        fig_f.add_trace(go.Scatter(x=f_hist["date"], y=f_hist["actual_orders"], mode="lines", name="Actual Night Orders", line=dict(color=SKY, width=2.2)))
         fig_f.add_trace(go.Scatter(x=f_fut["date"], y=f_fut["forecast_orders"], mode="lines", name=f"Forecast ({fcst_meta['best_model']})", line=dict(color=TEAL, width=2.4, dash="dash")))
         fig_f.add_trace(go.Scatter(
             x=list(f_fut["date"]) + list(f_fut["date"])[::-1],
             y=list(f_fut["hi95"]) + list(f_fut["lo95"])[::-1],
-            fill="toself", fillcolor="rgba(13,148,136,0.14)", line=dict(color="rgba(255,255,255,0)"),
+            fill="toself", fillcolor="rgba(13,148,136,0.18)", line=dict(color="rgba(255,255,255,0)"),
             name="95% PI",
         ))
         fig_f.update_layout(
             title=f"Projected 4-Week Volume: {fcst_meta['total_4wk_forecast_orders']:,.0f} Orders (95% PI: {fcst_meta['total_4wk_ci95_lo']:,.0f}–{fcst_meta['total_4wk_ci95_hi']:,.0f}) · Status-Quo Loss: ₹{abs(fcst_meta['projected_4wk_cm_status_quo_inr'])/1e5:.2f}L",
-            xaxis_title="Date", yaxis_title="Daily Night Orders", height=380,
+            xaxis_title="Date", yaxis_title="Daily Night Orders",
         )
-        st.plotly_chart(fig_f, use_container_width=True)
+        style_fig(fig_f, height=390)
+        st.plotly_chart(fig_f, use_container_width=True, theme="streamlit")
         st.dataframe(f_fut, use_container_width=True, hide_index=True)
 
     # TAB 7: BONUS "ASK THE DATA" CHAT
